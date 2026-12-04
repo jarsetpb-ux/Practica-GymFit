@@ -1,0 +1,6 @@
+modelo\ClaseGrupal.class
+modelo\Socio.class
+app\Main.class
+modelo\Gimnasio.class
+controlador\ControladorGymFit.class
+vista\VentanaGymFit.class
