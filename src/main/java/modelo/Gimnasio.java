@@ -49,7 +49,7 @@ public class Gimnasio {
     public String registrarClase(String codigo, String nombre, int cupo) {
         codigo = codigo.trim();
         nombre = nombre.trim();
-        
+                
         if(codigo.isEmpty() || nombre.isEmpty()){
             return "Error: Codigo y Nombre son obligatorios";
         }
@@ -165,6 +165,77 @@ public class Gimnasio {
     }
     // RF3. Cancelar inscripcion - boton "Cancelar inscripcion"
     public String cancelar(String documento, String codigoClase) {
-        return "cancelar: sin implementar";
+        documento = documento.trim();
+        codigoClase = codigoClase.trim();
+        
+        ClaseGrupal clase = buscarCodigo(codigoClase);
+        
+        if(clase == null){
+            return "Error: "+ codigoClase +" no existe";
+        }
+        
+        Socio socio = buscarSocio(documento);
+        
+        if(socio == null){
+            return "Error: "+ documento+ " no existe";
+        }
+        
+        for( int i = 0; i < clase.getListaEspera().size(); i++){
+            if(clase.getListaEspera().get(i).getDocumentoSocio().equals(documento)){
+                clase.getListaEspera().remove(i);
+                return socio.getNombreSocio()+" sale de "
+                        +"la lista de espera de "+codigoClase;
+            }
+        }
+        
+        boolean encontrado = false;
+        for (int i = 0; i < clase.getInscritos().size(); i++) {
+            if (clase.getInscritos().get(i).getDocumentoSocio().equals(documento)) {
+
+                clase.getInscritos().remove(i);
+                encontrado = true;
+                break;
+            }
+        }
+        
+        if(!encontrado){
+            return "Error: " + socio.getNombreSocio()
+                    + " no esta en " + codigoClase;
+        }
+        String resultado = socio.getNombreSocio()+ " sale de " + codigoClase;
+
+        boolean promovido = false;
+
+        for (int i = 0; i < clase.getListaEspera().size(); i++) {
+
+            Socio siguiente = clase.getListaEspera().get(i);
+
+            int cantidad = contarCLasesInscritas(siguiente.getDocumentoSocio());
+
+            if (siguiente.getPlan().equals("BASICO") && cantidad >= 2) {
+
+                resultado += ". " + siguiente.getNombreSocio()
+                        + " se salta (" + cantidad + " clases)";
+
+            } else {
+
+                clase.getListaEspera().remove(i);
+                clase.getInscritos().add(siguiente);
+
+                resultado += ". " + siguiente.getNombreSocio()
+                        + " pasa a inscrito (" + clase.getInscritos().size()
+                        + "/" + clase.getCupo() + ")";
+
+                promovido = true;
+                break;
+            }
+        }
+
+        if (!promovido) {
+            resultado += ". Nadie pudo ocupar el cupo";
+        }
+
+        return resultado;
     }
+    
 }
